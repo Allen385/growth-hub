@@ -25,3 +25,9 @@ html:has(#wechat[open]){overflow:hidden}
 .wx-actions a:first-child{background:#006655;color:white}
 @media(max-width:690px){.bar{display:grid;grid-template-columns:1fr auto;gap:11px}.bar .wx-open{grid-area:1/2;min-height:38px;padding:7px 11px;font-size:14px}.bar nav{grid-column:1/-1;grid-row:2;margin:0;gap:12px 22px}#wechat{padding:20px 15px}footer .wx-open svg{display:none}}
 @media(max-height:650px){#wechat{padding:13px 16px}.wx-image{width:min(100%,max(180px,calc((100dvh - 230px)*.785)))}.wx-actions{margin-top:10px}}
+
+.next-step,.answer,#cost-year{margin:22px 0;padding:16px 18px;border-radius:14px;background:#eef6f3;line-height:1.75}
+.next-step span{display:block;font-size:.85rem;color:#506762}.next-step a{color:#00584a;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.answer h2{font-size:18px;margin:0 0 6px}.answer p,.paper .next-step{margin-bottom:14px}
+.pair{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}#cache-demo{margin:8px 0 0 8px}
+#wechat .wx-source{font-size:13px}

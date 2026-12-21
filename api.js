@@ -56,15 +56,18 @@
     const split = ['研发', '运营', '客服'].map((s, i) => s + ' ' + amount(shares[i] / 100)).join('，');
     return '预留 ' + amount(held / 100) + '，可分 ' + amount(usable / 100) + '。' + split + '。';
   });
-  mount('token-cost', ({ daily, days, inQty, outQty, inRate, outRate }) => {
+  mount('token-cost', ({ daily, days, inQty, outQty, inRate, outRate, cachePct, cacheRate }) => {
     if (!inQty && !outQty) return '输入和输出均为零。请填入至少一项实际用量。';
-    if (!inRate && !outRate) return '两项单价均为零。请先核对费用单位和实际单价。';
-    const x = inQty * inRate / 1e6;
+    if (!inRate && !outRate && !(cachePct && cacheRate)) return '两项单价均为零。请先核对费用单位和实际单价。';
+    const portion = cachePct / 100;
+    const baseline = inQty * inRate / 1e6;
+    const x = inQty * ((1 - portion) * inRate + portion * cacheRate) / 1e6;
+    const saved = (baseline - x) * daily * days;
     const y = outQty * outRate / 1e6;
     const day = daily * (x + y);
     if (day * days > 1e12) return '估算总额过大，请核对请求数和每百万 Token 的计价单位。';
     const total = n => n > 0 && n < 0.01 ? unit(n) : amount(n);
     return '每次 ' + unit(x + y) + '，每天 ' + total(day) + '。' + days + ' 天共 ' + total(day * days) +
-      '，其中输入 ' + total(daily * days * x) + '、输出 ' + total(daily * days * y) + '。';
+      '，其中输入 ' + total(daily * days * x) + '、输出 ' + total(daily * days * y) + '。' + (cachePct && inQty ? '相较普通输入计费，合计' + (saved < 0 ? '多花 ' : '少花 ') + total(Math.abs(saved)) + '。' : '');
   });
 })();

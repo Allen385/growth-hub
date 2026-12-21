@@ -36,3 +36,45 @@ input.addEventListener('keydown',e=>{if(e.key==='Enter')out.querySelector('a')?.
   const byLink=()=>{if(location.hash==='#wechat')open()};
   window.addEventListener('hashchange',byLink);byLink();
 })();
+(() => {
+  const annual = document.querySelector('#cost-year');
+  if (annual) {
+    const fields = ['monthly','annual','months'].map(id=>document.getElementById(id));
+    const price = cents => (cents/100).toFixed(2)+' 元';
+    const recalc = () => {
+      if (fields.some(e=>!e.validity.valid || !Number.isFinite(e.valueAsNumber))) {
+        annual.textContent='请填正数金额，保留到分。月份限 1 到 12 的整数。'; return;
+      }
+      const [m,y,n]=fields.map(e=>e.valueAsNumber);
+      const rate=Math.round(m*100),year=Math.round(y*100),total=rate*n;
+      const threshold=Math.floor(year/rate)+1;
+      annual.textContent='按月共 '+price(total)+'，年付 '+price(year)+'。'+
+        (year===total?'两者费用相同。':(year>total?'按月付':'年付')+'少花 '+price(Math.abs(year-total))+'。')+
+        (threshold>12?'一年内按月付不会更贵。':'从第 '+threshold+' 个付费月起，年付更省。');
+    };
+    fields.forEach(el=>el.addEventListener('input',recalc));recalc();
+  }
+  const demo=document.getElementById('cache-demo');
+  if (demo) demo.addEventListener('click',()=>{
+    const inputs=demo.closest('.calc');
+    for (const [k,v] of Object.entries({daily:1000,days:1,inQty:10000,outQty:500,inRate:4,outRate:12,cachePct:60,cacheRate:1})) {
+      inputs.querySelector('[name="'+k+'"]').value=String(v);
+    }
+    inputs.querySelector('[name="daily"]').dispatchEvent(new Event('input',{bubbles:true}));
+  });
+  const before=document.getElementById('before-cv');
+  if (before) {
+    const box=before.closest('.calc'), fields=[...box.querySelectorAll('[data-field]')];
+    let prev=null;
+    function loadExample(improved){
+      if(fields.some(el=>el.value.trim()&&el.value!==prev?.[el.dataset.field])&&!window.confirm('这会替换当前输入，继续使用虚构示例吗？'))return;
+      prev={jd:'活动运营岗位，负责活动执行，使用 Excel 数据透视表汇总到场人数，参与用户调研。',
+            words:'Excel，活动执行，数据透视表，用户调研',
+            cv:improved?'负责讲座活动执行中的现场签到，按报名编号去重，用 Excel 数据透视表分场次统计报名和到场人数，将到场率表交给负责人。':'用 Excel 整理讲座报名表。'};
+      for (const el of fields) el.value=prev[el.dataset.field];
+      box.querySelector('[data-action="run"]').click();
+    }
+    before.addEventListener('click',()=>loadExample(false));
+    document.getElementById('after-cv').addEventListener('click',()=>loadExample(true));
+  }
+})();
