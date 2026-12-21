@@ -15,3 +15,24 @@ document.querySelectorAll('[data-find]').forEach(b=>b.addEventListener('click',(
 input.addEventListener('keydown',e=>{if(e.key==='Enter')out.querySelector('a')?.click();if(e.key==='Escape'){input.value='';search()}})
 }
 })();
+
+(()=>{
+  const panel=document.getElementById('wechat');
+  if(!panel || typeof panel.showModal!=='function') return;
+  const open=()=>{if(!panel.open)panel.showModal()};
+  document.querySelectorAll('.wx-open').forEach(link=>link.addEventListener('click',event=>{
+    if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+    event.preventDefault();open();
+  }));
+  panel.querySelector('.wx-exit').addEventListener('click',()=>panel.close());
+  panel.addEventListener('click',event=>{
+    if(event.target!==panel)return;
+    const r=panel.getBoundingClientRect();
+    if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)panel.close();
+  });
+  panel.addEventListener('close',()=>{
+    if(location.hash==='#wechat'&&location.protocol!=='file:')history.replaceState(history.state,'',location.pathname+location.search);
+  });
+  const byLink=()=>{if(location.hash==='#wechat')open()};
+  window.addEventListener('hashchange',byLink);byLink();
+})();
