@@ -119,7 +119,7 @@
     });
     controls('run').addEventListener('click',run);
     controls('clear').addEventListener('click',()=>{clear();fields[0].focus()});
-    for(const el of fields)el.addEventListener('input',()=>{output.textContent='内容已变动，请重新检查。'});
+    for(const el of fields)el.addEventListener('input',()=>{demo=false;output.textContent='内容已变动，请重新检查。'});
     window.addEventListener('pagehide',clear);
     window.addEventListener('pageshow',e=>{if(e.persisted)clear()});
   }
